@@ -1,0 +1,112 @@
+(Manual mode): Edit these files:
+
+README.md (start, append these):
+# A Modded Vivecraft Mod
+A fork of Vivecraft for my stuff. Adds stuff such as:
+- [X] changed name (THIS ISN'T THE OFFICIAL ONE!)
+- [X] Expanded resolution option (up to 1600% \[4x] and in steps of 5%)
+- [ ] "Custom Effect Settings" tab in post-processing settings for water and nausea effect customization
+- [X] Better GUI scale settings such as custom virtual resolution for menus
+- [X] NullVR (emulated VR mode) virtual headset's resolution \[and its virtual eyes being centered (0IPD) for some reason]
+- [X] Player scale can reach 0x instead of being capped at 1/40th. Similarly, near clip distance is uncapped (still limited but extremely low so minecraft doesn't crash).
+- And probably more stuff as I think of more.
+Original vivecraft's description will follow. 
+
+Once again, this is a fork of vivecraft and isn't the original one, [go support the original one guys](https://github.com/Vivecraft/VivecraftMod). 
+
+DON'T SEND BUGS TO THIS FORK RELATING TO THE ORIGINAL VIVECRAFT. Allowed bugs are bugs relating to my custom features (e.g. resolution option/custom effect settings/GUI scale/NullVR resolution/player scale etc)
+
+Enough talk here's the original vivecraft's description:
+
+gradle.properties:
+(line06)mod_version=1.3.19-fork
+Line23-26
+mod_name=A Modded Vivecraft Mod
+mod_authors=Fork by me. Original Vivecraft by fayer3, Ferri_Arnus, IMS, jrbudda, minecraft player, Techjar
+license=LGPLv3
+mod_description=A fork of the VR mod for any loader!
+
+common/src/main/java/org/vivecraft/
+/client/gui/settings/GuiRenderOpticsSettings.java:
+Line23:        VRSettings.VrOptions.RELOAD_EXTERNAL_CAMERA,
+/client/gui/settings/GuiRenderingSettings.java:
+Line 14:
+        new VROptionEntry(VRSettings.VrOptions.HUD_MAX_GUI_SCALE),
+        new VROptionEntry(VRSettings.VrOptions.GUI_RESOLUTION_X),
+        new VROptionEntry(VRSettings.VrOptions.GUI_RESOLUTION_Y),
+        new VROptionEntry(VRSettings.VrOptions.GUI_OFFSET_X),
+        new VROptionEntry(VRSettings.VrOptions.GUI_OFFSET_Y),
+        new VROptionEntry(VRSettings.VrOptions.GUI_OFFSET_Z),
+
+/client_vr/gameplay/VRPlayer.java, line 205
+            this.worldScale = Mth.clamp(this.worldScale, 0.0F, 1e+36F);
+/client_vr/gameplay/screenhandlers/GuiHandler.java
+Line176+177, in "public static boolean updateResolution()":
+        GUI_WIDTH = (int) (DH.vrSettings.doubleGUIResolution ? (DH.vrSettings.GuiXMultiplier *DH.vrSettings.GuiXResolution *2) : (DH.vrSettings.GuiXMultiplier *DH.vrSettings.GuiXResolution));
+        GUI_HEIGHT = (int) (DH.vrSettings.doubleGUIResolution ? (DH.vrSettings.GuiYMultiplier *DH.vrSettings.GuiYResolution *2) : (DH.vrSettings.GuiYMultiplier *DH.vrSettings.GuiYResolution));
+Offset changes [Lines 470-476]
+                Vector3f offset = new Vector3f(DH.vrSettings.GuiOffsetX, DH.vrSettings.GuiOffsetY, DH.vrSettings.GuiOffsetZ);
+
+                if (newScreen instanceof ChatScreen) {
+                    offset.set(DH.vrSettings.GuiOffsetX, (DH.vrSettings.GuiOffsetY+0.5), -2.0F);
+                } else if (newScreen instanceof BookEditScreen || newScreen instanceof AbstractSignEditScreen) {
+                    offset.set(DH.vrSettings.GuiOffsetX, (DH.vrSettings.GuiOffsetY+0.25), -2.0F);
+                }
+                
+/client_vr/provider/nullvr/NullVRStereoRenderer.java
+Line 19:
+...private float lastAngle = -1;
+    private int XRes = ClientDataHolderVR.getInstance().vrSettings.nullVrResolutionX;
+    private int YRes = ClientDataHolderVR.getInstance().vrSettings.nullVrResolutionY;
+Add in the resolution tuple:
+    public Vector2ic getRenderTextureSizes() {
+        if (this.resolution == null) {
+            this.resolution = new Vector2i(XRes, YRes);
+            VRSettings.LOGGER.info("Vivecraft: NullVR Render Res {}x{}", this.resolution.x(), this.resolution.y());
+            this.ss = -1.0F;
+            VRSettings.LOGGER.info("Vivecraft: NullVR Supersampling: {}", this.ss);
+        }
+        return this.resolution;
+    }
+/client_vr/settings/VRSettings.java
+After "blockintelwindows":
+    @SettingField(VrOptions.NULLVR_X_RES)
+    public int nullVrResolutionX = 2048;
+    @SettingField(VrOptions.NULLVR_Y_RES)
+    public int nullVrResolutionY = 2048;
+    @SettingField(VrOptions.GUI_RESOLUTION_X)
+    public float GuiXMultiplier = 1.0F;
+    @SettingField(VrOptions.GUI_RESOLUTION_Y)
+    public float GuiYMultiplier = 1.0F;
+    @SettingField(VrOptions.GUI_OFFSET_X)
+    public float GuiOffsetX = 0.0F;
+    @SettingField(VrOptions.GUI_OFFSET_Y)
+    public float GuiOffsetY = 0.0F;
+    @SettingField(VrOptions.GUI_OFFSET_Z)
+    public float GuiOffsetZ = -2.0F;
+    @SettingField(VrOptions.GUI_RESOLUTION_X_INT)
+    public int GuiXResolution = 1280;
+    @SettingField(VrOptions.GUI_RESOLUTION_Y_INT)
+    public int GuiYResolution = 720;
+"NULLVR_IPD": From (0.05F, 0.2F, 0.001F, 3) to (0.0F, 0.2F, 0.001F, 3)
+(from "NULLVR_FOV (50F, 120F, 1F, 0);")
+        NULLVR_FOV(20F, 130F, 1F, 0),
+        NULLVR_X_RES(1F, 2048F, 1F, 0),
+        NULLVR_Y_RES(1F, 2048F, 1F, 0),
+        GUI_RESOLUTION_X(0.125F, 3F, 0.125F, 2),
+        GUI_RESOLUTION_Y(0.125F, 3F, 0.125F, 2),
+        GUI_OFFSET_X(-2F, 2F, 0.25F, 2),
+        GUI_OFFSET_Y(-2F, 2F, 0.25F, 2),
+        GUI_OFFSET_Z(-4F, 0F, 0.25F, 2),
+        GUI_RESOLUTION_X_INT(960, 2560, 160, 0),
+        GUI_RESOLUTION_Y_INT(540, 1440, 90, 0);
+"MIRROR_CROP":
+From "MIRROR_CROP(0.0f, 0.25f, 0.01f, -1), // crop amount for mirror,"
+To "MIRROR_CROP(0.0f, 0.3f, 0.002f, 3), // crop amount for mirror,"
+GUI_SCALE: From (0, 6, 1, 0) to (0, 18, 1, 0)
+RENDER_SCALEFACTOR: From (0.1f, 9f, 0.1f, 0) to (0.05f, 16f, 0.05f, 0)
+
+.../client_vr/render/helpers/VREffectsHelper.java
+(line854)Vec3 pos = interpolatedPlayerPos.subtract(cameraPos).add(0.0D, 0.0D, 0.0D);
+...mixins/client_vr/renderer/GameRendererVRMixin.java
+(line68)private static final float vivecraft$MIN_CLIP_DISTANCE = 0.00001F;
