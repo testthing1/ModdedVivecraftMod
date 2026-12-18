@@ -851,7 +851,7 @@ public class VREffectsHelper {
 
             Vec3 interpolatedPlayerPos = ((GameRendererExtension) MC.gameRenderer).vivecraft$getRvePos(partialTick);
 
-            Vec3 pos = interpolatedPlayerPos.subtract(cameraPos).add(0.0D, 0.005D, 0.0D);
+            Vec3 pos = interpolatedPlayerPos.subtract(cameraPos).add(0.0D, 0.0D, 0.0D);
 
             // disable culling to show it from below and above
             RenderSystem.disableCull();
